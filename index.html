@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Apex Appliance Repairs - Your AI Assistant Alex</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;900&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style type="text/tailwindcss">
+      @layer base {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+      @layer utilities {
+        .fade-in {
+          animation: fadeIn 1s ease-in-out forwards;
+          opacity: 0;
+        }
+        .fade-in-up {
+          animation: fadeInUp 0.8s ease-in-out forwards;
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-delay-200 {
+          animation-delay: 200ms;
+        }
+        .animate-delay-400 {
+          animation-delay: 400ms;
+        }
+        .animate-delay-600 {
+          animation-delay: 600ms;
+        }
+        .animate-delay-800 {
+          animation-delay: 800ms;
+        }
+        .speech-bubble {
+          position: relative;
+          animation: bounce-in 1s ease-out forwards;
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        @keyframes bounce-in {
+          0% {
+            opacity: 0;
+            transform: scale(0.5);
+          }
+          60% {
+            transform: scale(1.1);
+          }
+          100% {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                DEFAULT: "#FF7A59", // Warm Coral
+                dark: "#E66A4D",
+              },
+              secondary: "#3498DB", // Cool Blue
+              background: {
+                light: "#FEF9F7", // Light Cream
+                dark: "#2C3E50", // Midnight Blue
+              },
+              text: {
+                light: "#34495E", // Wet Asphalt
+                dark: "#ECF0F1", // Clouds
+              },
+            },
+            fontFamily: {
+              display: ["Poppins", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem",
+              lg: "0.75rem",
+              xl: "1rem",
+              full: "9999px",
+            },
+            boxShadow: {
+              glow: "0 0 20px rgba(255, 122, 89, 0.5)",
+            },
+          },
+        },
+      };
+      // Intersection Observer for animations
+      document.addEventListener("DOMContentLoaded", () => {
+        const observerOptions = {
+          root: null,
+          rootMargin: "0px",
+          threshold: 0.1,
+        };
+        const observer = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("fade-in-up");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, observerOptions);
+        const elementsToAnimate =
+          document.querySelectorAll(".animate-on-scroll");
+        elementsToAnimate.forEach((el) => {
+          observer.observe(el);
+        });
+      });
+    </script>
+    <script>
+      // Function to open the phone call popup
+      function openCallPopup() {
+        const phonePopup = document.getElementById("phone-popup");
+        phonePopup.classList.remove("hidden");
+      }
+
+      // Function to initiate the call using n8n webhook
+      async function requestCall() {
+        const phoneNumber = document.getElementById("phone-number").value;
+        const name = document.getElementById("caller-name").value;
+
+        if (phoneNumber && name) {
+          // Change button text to "Calling..."
+          const callButton = document.getElementById("call-button");
+
+          try {
+            // Replace with your n8n webhook URL
+            const webhookUrl =
+              "https://n8n.srv943207.hstgr.cloud/webhook/1845b514-edee-4538-8414-019677bbfbe7"; // Your n8n webhook URL
+
+            const response = await fetch(webhookUrl, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: name,
+                phone_number: phoneNumber,
+              }),
+            });
+
+            const data = await response.json();
+
+            console.log("n8n webhook response:", data);
+            if (data.message === "Workflow was started") {
+              // Close the popup after successfully triggering the call
+              document.getElementById("phone-popup").classList.add("hidden");
+            } else {
+              alert("Error initiating the call. Please try again.");
+              callButton.textContent = "Call Now"; // Reset button text on error
+              callButton.disabled = false;
+            }
+          } catch (error) {
+            console.error("Error calling the n8n webhook:", error);
+            alert(
+              "An error occurred while trying to initiate the call. Please try again."
+            );
+            callButton.textContent = "Call Now"; // Reset button text on error
+            callButton.disabled = false;
+          }
+        } else {
+          alert("Please enter a valid name and phone number.");
+        }
+      }
+    </script>
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark transition-colors duration-300"
+  >
+    <div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+      <header
+        class="sticky top-0 z-50 w-full bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md"
+      >
+        <div
+          class="container mx-auto flex items-center justify-between whitespace-nowrap px-4 sm:px-6 lg:px-8 py-4"
+        >
+          <a class="flex items-center gap-3 fade-in" href="#">
+            <h2 class="text-xl font-bold">Apex Appliance Repairs</h2>
+          </a>
+          <nav
+            class="hidden md:flex items-center gap-8 fade-in animate-delay-200"
+          >
+            <a
+              class="text-sm font-medium hover:text-primary transition-colors duration-300"
+              href="#services"
+              >Services</a
+            >
+            <a
+              class="text-sm font-medium hover:text-primary transition-colors duration-300"
+              href="#about"
+              >About Us</a
+            >
+            <a
+              class="text-sm font-medium hover:text-primary transition-colors duration-300"
+              href="#contact"
+              >Contact</a
+            >
+          </nav>
+          <button
+            class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-6 bg-primary text-white text-sm font-bold shadow-lg hover:bg-primary-dark hover:scale-105 transform transition-all duration-300 ease-in-out fade-in animate-delay-400"
+            onclick="openCallPopup()"
+          >
+            <span class="truncate">Call Me</span>
+          </button>
+        </div>
+      </header>
+      <main class="flex-1">
+        <div class="relative overflow-hidden">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-background-light via-orange-100 to-background-light dark:from-background-dark dark:via-slate-800 dark:to-background-dark"
+          ></div>
+          <div
+            class="relative container mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-40 text-center"
+          >
+            <div class="flex flex-col items-center gap-8">
+              <div class="relative speech-bubble animate-delay-200">
+                <div
+                  class="absolute -top-10 -left-10 w-24 h-24 bg-primary/20 rounded-full animate-[pulse_3s_ease-in-out_infinite]"
+                ></div>
+                <img
+                  alt="AI Assistant Alex"
+                  class="w-32 h-32 rounded-full shadow-2xl border-4 border-white dark:border-background-dark object-cover"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTQwLRpX63kwtB51ShiOUoXxjuAItJkseH0XTClHpYkZJBBvxVCt42hArJFnEYXXmfgfCWZI50zDIaRDhPCQyI-fGAZuyK979q8j6TElYpvKV1Hahme_So_ZukDRRyAJnMzZ_AwTuUifb2eaJ6m8uSKpK4T8cGrYNua-Kf1CJX3pXNXjO9F5jCaEeulHrjfWgtUn62UgcSqVYSWnA1lGcATQp3_GnFMAnsKNEiBC8QYs9E2qLtboFUf6yl9aC-7Ry3q3AzDdCPLs-m"
+                />
+                <div
+                  class="absolute bottom-0 right-0 bg-white dark:bg-background-dark p-2 rounded-full shadow-lg"
+                >
+                  <span
+                    class="material-symbols-outlined text-secondary text-2xl animate-spin"
+                    style="animation-duration: 4s"
+                    >settings_heart</span
+                  >
+                </div>
+              </div>
+              <div
+                class="bg-white/50 dark:bg-background-dark/50 p-6 rounded-xl shadow-lg backdrop-blur-sm speech-bubble animate-delay-400"
+              >
+                <p class="text-lg font-medium text-secondary">
+                  Hello! I'm Alex.
+                </p>
+              </div>
+              <h1
+                class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-text-light dark:text-text-dark fade-in-up"
+              >
+                Your Friendly AI Assistant for
+                <span class="text-primary">Apex Appliance Repairs</span>
+              </h1>
+              <p
+                class="mt-4 max-w-2xl mx-auto text-lg sm:text-xl font-normal leading-relaxed text-text-light/80 dark:text-text-dark/80 fade-in-up animate-delay-200"
+              >
+                I'm here 24/7 to help you schedule repairs, get service info,
+                and make your life easier.
+              </p>
+              <div class="mt-8 fade-in-up animate-delay-400">
+                <button
+                  class="flex min-w-[84px] mx-auto max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-14 px-10 bg-primary text-white text-lg font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark hover:shadow-glow transform hover:scale-105 transition-all duration-300 ease-in-out"
+                >
+                  <span class="truncate">Get Help from Alex Now!</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24"
+          id="services"
+        >
+          <div class="max-w-5xl mx-auto text-center">
+            <h2
+              class="text-3xl sm:text-4xl font-bold tracking-tight animate-on-scroll"
+            >
+              How I Can Help You
+            </h2>
+            <p
+              class="mt-4 text-lg text-text-light/80 dark:text-text-dark/80 animate-on-scroll animate-delay-200"
+            >
+              From diagnosis to scheduling, I streamline your repair process
+              with a friendly touch.
+            </p>
+          </div>
+          <div
+            class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            <div
+              class="animate-on-scroll bg-white dark:bg-background-dark/50 p-8 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div
+                class="flex items-center justify-center size-16 rounded-full bg-primary/10 text-primary mb-6"
+              >
+                <span class="material-symbols-outlined text-4xl">schedule</span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">24/7 Availability</h3>
+              <p class="text-text-light/80 dark:text-text-dark/80">
+                Need help at 3 AM? No problem. I'm always online and ready to
+                assist you anytime, day or night.
+              </p>
+            </div>
+            <div
+              class="animate-on-scroll animate-delay-200 bg-white dark:bg-background-dark/50 p-8 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div
+                class="flex items-center justify-center size-16 rounded-full bg-primary/10 text-primary mb-6"
+              >
+                <span class="material-symbols-outlined text-4xl">bolt</span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">Instant Scheduling</h3>
+              <p class="text-text-light/80 dark:text-text-dark/80">
+                Skip the hold music. Book your repair appointment in seconds
+                through a simple conversation.
+              </p>
+            </div>
+            <div
+              class="animate-on-scroll animate-delay-400 bg-white dark:bg-background-dark/50 p-8 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
+            >
+              <div
+                class="flex items-center justify-center size-16 rounded-full bg-primary/10 text-primary mb-6"
+              >
+                <span class="material-symbols-outlined text-4xl"
+                  >support_agent</span
+                >
+              </div>
+              <h3 class="text-xl font-bold mb-2">Smart Support</h3>
+              <p class="text-text-light/80 dark:text-text-dark/80">
+                I can answer your questions about services, pricing, and more.
+                If I'm stumped, I'll find a human expert for you.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white dark:bg-background-dark/50 py-16 sm:py-20 lg:py-24"
+          id="about"
+        >
+          <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <div class="animate-on-scroll">
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">
+                  Professional &amp; Friendly Service
+                </h2>
+                <p
+                  class="mt-6 text-lg leading-relaxed text-text-light/80 dark:text-text-dark/80"
+                >
+                  At Apex Appliance Repairs, we blend cutting-edge AI with
+                  expert human technicians to provide an unparalleled service
+                  experience. Alex is the first point of contact, designed to be
+                  as friendly and helpful as our in-person team. We repair a
+                  wide range of appliances, including refrigerators, ovens,
+                  dishwashers, and more, across all major metropolitan areas.
+                </p>
+                <button
+                  class="mt-8 flex items-center gap-2 min-w-[84px] max-w-[480px] cursor-pointer justify-center overflow-hidden rounded-full h-12 px-8 bg-secondary text-white text-base font-bold shadow-lg hover:bg-blue-600 transform hover:scale-105 transition-all duration-300 ease-in-out"
+                >
+                  <span class="truncate">Explore Our Services</span>
+                  <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+              </div>
+              <div class="relative h-96 animate-on-scroll animate-delay-200">
+                <img
+                  alt="Appliance repair technician"
+                  class="absolute inset-0 w-full h-full object-cover rounded-xl shadow-2xl transform hover:scale-105 transition-transform duration-500"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtbaaSbsxjq89l1Fr6t2BV1orBavx9dfHKI1p9Wu0Lx6k-mJulI0Hk46JaS_4uhIPst21gbHaexMSyL9Q8RtB6HgAjzQde6K0LxJ5tDyX5sb3rDxjuIbL_fxXJHjoS2eGDhoek6rWFFpFXASoyQ42szk3cI19Br6vwQOiUvxl_j0ReUbPeXJGaeFK5imMT04Pvln3wcJFVDiXJ8UtzujXIp5B1CsGKRiPCKbEpMUaNaL76Psi_wMX0zhA_dZlbJGOQOghHgH2S3LDF"
+                />
+                <div class="absolute inset-0 bg-primary/20 rounded-xl"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24"
+          id="contact"
+        >
+          <div class="max-w-2xl mx-auto text-center">
+            <h2
+              class="text-3xl sm:text-4xl font-bold tracking-tight animate-on-scroll"
+            >
+              Ready to Talk?
+            </h2>
+            <p
+              class="mt-4 text-lg text-text-light/80 dark:text-text-dark/80 animate-on-scroll animate-delay-200"
+            >
+              Send me a message below, and I'll get right on it. For immediate
+              assistance or to speak with a person, call us at (555) 123-4567.
+            </p>
+          </div>
+          <form
+            class="mt-12 max-w-xl mx-auto animate-on-scroll animate-delay-400"
+          >
+            <div class="flex flex-col gap-6">
+              <textarea
+                class="form-textarea w-full resize-y rounded-xl bg-white dark:bg-background-dark/50 border-2 border-gray-200 dark:border-gray-700 focus:border-primary focus:ring-primary/20 text-base font-normal min-h-40 p-4 transition-colors duration-300"
+                placeholder="Type your message to Alex here..."
+              ></textarea>
+              <div class="flex justify-end">
+                <button
+                  class="flex items-center gap-2 min-w-[84px] max-w-[480px] cursor-pointer justify-center overflow-hidden rounded-full h-12 px-8 bg-primary text-white text-base font-bold shadow-lg hover:bg-primary-dark transform hover:scale-105 transition-all duration-300 ease-in-out"
+                >
+                  <span class="truncate">Send Message</span>
+                  <span class="material-symbols-outlined">send</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div
+          id="phone-popup"
+          class="hidden fixed inset-0 z-50 bg-gray-900 bg-opacity-50 flex justify-center items-center"
+        >
+          <div class="bg-white p-6 rounded-lg shadow-lg w-1/3">
+            <h2 class="text-lg font-bold text-center mb-4">
+              Enter your name and phone number
+            </h2>
+            <input
+              id="caller-name"
+              class="w-full p-3 border rounded-md mb-4"
+              type="text"
+              placeholder="Your Name"
+            />
+            <input
+              id="phone-number"
+              class="w-full p-3 border rounded-md mb-4"
+              type="text"
+              placeholder="Phone Number"
+            />
+            <div class="flex justify-center gap-4">
+              <button
+                id="call-button"
+                class="px-6 py-2 bg-primary text-white rounded-lg"
+                onclick="requestCall()"
+              >
+                Call Now
+              </button>
+              <button
+                class="px-6 py-2 bg-gray-500 text-white rounded-lg"
+                onclick="document.getElementById('phone-popup').classList.add('hidden')"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remaining content sections -->
+      </main>
+      <footer
+        class="bg-background-light/50 dark:bg-background-dark/50 border-t border-gray-200 dark:border-gray-800"
+      >
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div
+            class="flex flex-col md:flex-row items-center justify-between gap-6"
+          >
+            <div class="flex items-center gap-6">
+              <a
+                class="text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:text-primary transition-colors"
+                href="#"
+                >Terms of Service</a
+              >
+              <a
+                class="text-sm font-medium text-text-light/70 dark:text-text-dark/70 hover:text-primary transition-colors"
+                href="#"
+                >Privacy Policy</a
+              >
+            </div>
+            <div class="flex justify-center gap-4">
+              <a
+                class="text-text-light/70 dark:text-text-dark/70 hover:text-primary transition-colors"
+                href="#"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="currentColor"
+                  height="24px"
+                  viewBox="0 0 24 24"
+                  width="24px"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M22.46,6C21.69,6.35 20.86,6.58 20,6.69C20.88,6.16 21.56,5.32 21.88,4.31C21.05,4.81 20.13,5.16 19.16,5.36C18.37,4.5 17.26,4 16,4C13.65,4 11.73,5.92 11.73,8.29C11.73,8.63 11.77,8.96 11.84,9.27C8.28,9.09 5.11,7.38 3,4.79C2.63,5.42 2.42,6.16 2.42,6.94C2.42,8.43 3.17,9.75 4.33,10.5C3.62,10.5 2.96,10.3 2.38,10C2.38,10 2.38,10 2.38,10.03C2.38,12.11 3.86,13.85 5.82,14.24C5.46,14.34 5.08,14.39 4.69,14.39C4.42,14.39 4.15,14.36 3.89,14.31C4.43,16 6,17.26 7.89,17.29C6.43,18.45 4.58,19.13 2.56,19.13C2.22,19.13 1.88,19.11 1.54,19.07C3.44,20.29 5.7,21 8.12,21C16,21 20.33,14.46 20.33,8.79C20.33,8.6 20.33,8.42 20.32,8.23C21.16,7.63 21.88,6.87 22.46,6Z"
+                  ></path>
+                </svg>
+              </a>
+              <a
+                class="text-text-light/70 dark:text-text-dark/70 hover:text-primary transition-colors"
+                href="#"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="currentColor"
+                  height="24px"
+                  viewBox="0 0 24 24"
+                  width="24px"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.32 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96A10 10 0 0 0 22 12.06C22 6.53 17.5 2.04 12 2.04Z"
+                  ></path>
+                </svg>
+              </a>
+              <a
+                class="text-text-light/70 dark:text-text-dark/70 hover:text-primary transition-colors"
+                href="#"
+              >
+                <svg
+                  class="w-6 h-6"
+                  fill="currentColor"
+                  height="24px"
+                  viewBox="0 0 24 24"
+                  width="24px"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"
+                  ></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+          <p
+            class="mt-6 text-center text-sm text-text-light/70 dark:text-text-dark/70"
+          >
+            © 2024 Apex Appliance Repairs. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+    <script
+      id="retell-widget"
+      src="https://dashboard.retellai.com/retell-widget.js"
+      data-public-key="key_9afee497e9caad598f2ddf657422"
+      data-agent-id="agent_278b43753f74ce5214a16d6b73"
+      data-agent-version="0"
+      data-title="Chat with us!"
+      data-recaptcha-key="YOUR_GOOGLE_RECAPTCHA_SITE_KEY"
+    ></script>
+  </body>
+</html>
